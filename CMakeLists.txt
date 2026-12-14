@@ -22,7 +22,7 @@ juce_add_plugin(HyperModal
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE Gvra
     PLUGIN_CODE Hymd
-    FORMATS VST3
+    FORMATS VST3 Standalone
     PRODUCT_NAME "HyperModal"
 )
 
@@ -47,6 +47,5 @@ target_link_libraries(HyperModal
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
-        juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
 )
