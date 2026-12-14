@@ -8,6 +8,13 @@ HyperModalAudioProcessor::HyperModalAudioProcessor()
                       .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "Parameters", createParameterLayout())
 {
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        svfFilters[ch][0].reset();
+        svfFilters[ch][1].reset();
+        for (int m = 0; m < numModes; ++m)
+            modalBank[ch][m].reset();
+    }
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout HyperModalAudioProcessor::createParameterLayout()
@@ -98,7 +105,7 @@ float HyperModalAudioProcessor::getModalRatio(int modelIdx, int modeIdx) const n
         case 1: return std::pow(n, 1.42f) + 0.15f * std::sin(n * 2.1f);
         case 2:
         {
-            static constexpr float formants[6] = { 1.0f, 2.8f, 6.2f, 9.5f, 12.1f, 15.8f };
+            const float formants[6] = { 1.0f, 2.8f, 6.2f, 9.5f, 12.1f, 15.8f };
             float base = formants[modeIdx % 6];
             return base * (1.0f + 0.04f * static_cast<float>(modeIdx / 6));
         }
@@ -195,14 +202,7 @@ void HyperModalAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     float blend     = apvts.getRawParameterValue("blend")->load();
     float mix       = apvts.getRawParameterValue("mix")->load();
 
-    static float lastParams[6] = { -999.0f, -999.0f, -999.0f, -999.0f, -999.0f, -999.0f };
-    if (modalFreq != lastParams[0] || model != lastParams[1] || xform != lastParams[2] ||
-        decay != lastParams[3] || damping != lastParams[4] || partials != lastParams[5])
-    {
-        updateModalCoefficients(modalFreq, model, xform, decay, damping, partials);
-        lastParams[0] = modalFreq; lastParams[1] = model; lastParams[2] = xform;
-        lastParams[3] = decay;     lastParams[4] = damping; lastParams[5] = partials;
-    }
+    updateModalCoefficients(modalFreq, model, xform, decay, damping, partials);
 
     float driveGain = juce::Decibels::decibelsToGain(driveDb);
 
