@@ -15,11 +15,11 @@ jobs:
       - name: Configure CMake
         run: cmake -B build -A x64
 
-      - name: Build VST3
-        run: cmake --build build --config Release --target HyperModal_VST3
+      - name: Build VST3 and Standalone
+        run: cmake --build build --config Release
 
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HyperModal-VST3-Windows
-          path: build/HyperModal_artefacts/Release/VST3/HyperModal.vst3
+          name: HyperModal-Windows
+          path: build/HyperModal_artefacts/Release
